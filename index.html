@@ -1,0 +1,2278 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title> fighter</title>
+
+  <style>
+    
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #090e18;
+  color: white;
+  font-family: Arial, "Microsoft JhengHei", sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.game-wrapper {
+  width: 580px;
+  max-width: 96vw;
+  background: #202938;
+  border: 2px solid #53647b;
+  border-radius: 10px;
+  padding: 8px;
+  box-shadow: 0 0 25px #000;
+}
+
+.top-bar {
+  min-height: 38px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 5px;
+  padding: 0 5px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.game-title {
+  color: #70eaff;
+  font-size: 15px;
+  letter-spacing: 1px;
+}
+
+.stat {
+  white-space: nowrap;
+}
+
+#gameArea {
+  position: relative;
+  width: 560px;
+  height: 360px;
+  max-width: 100%;
+  overflow: hidden;
+  background: #151e2c;
+  border: 2px solid #75849a;
+  cursor: crosshair;
+}
+
+#gameCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+#crosshair {
+  position: absolute;
+  display: none;
+  color: #7dffdf;
+  font-size: 28px;
+  font-weight: bold;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  text-shadow: 0 0 8px #00ffff;
+  z-index: 2;
+}
+
+#message {
+  position: absolute;
+  top: 65px;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  font-size: 19px;
+  font-weight: bold;
+  color: #ffe66d;
+  text-shadow: 0 2px 5px black;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.screen {
+  position: absolute;
+  inset: 0;
+  background: rgba(5, 10, 20, 0.95);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  z-index: 5;
+  padding: 12px;
+}
+
+.screen h1 {
+  font-size: 26px;
+  color: #71eaff;
+  text-shadow: 0 0 12px #00aaff;
+  margin: 5px;
+}
+
+.screen p {
+  font-size: 12px;
+  color: #d5e2ee;
+  margin: 5px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+button {
+  padding: 9px 17px;
+  background: #087d9e;
+  border: 2px solid #7ceaff;
+  border-radius: 6px;
+  color: white;
+  font-size: 12px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+button:hover {
+  background: #00a6ca;
+  transform: scale(1.04);
+}
+
+button:disabled {
+  background: #414b58;
+  border-color: #687482;
+  color: #999;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.main-button {
+  margin-top: 12px;
+  padding: 12px 35px;
+  font-size: 16px;
+}
+
+.lobby-tag {
+  color: #73dfff;
+  font-size: 10px;
+  letter-spacing: 3px;
+  margin-bottom: 5px;
+}
+
+.difficulty-title {
+  margin-top: 12px;
+  margin-bottom: 6px;
+  font-size: 12px;
+  color: #a9c8e0;
+}
+
+.difficulty-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  width: 100%;
+}
+
+.difficulty-btn {
+  padding: 8px 2px;
+  background: #26384d;
+  border-color: #546c85;
+  font-size: 12px;
+}
+
+.difficulty-btn small {
+  display: block;
+  font-size: 8px;
+  margin-top: 4px;
+  color: #c5d8e8;
+}
+
+.difficulty-btn.selected {
+  background: #075c78;
+  border-color: #70eaff;
+  box-shadow: 0 0 10px #00aaff;
+}
+
+#difficultyDescription {
+  font-size: 10px;
+  color: #b5d5e8;
+  margin-top: 9px;
+}
+
+.lobby-footer {
+  margin-top: 10px;
+  color: #8298ad;
+  font-size: 9px;
+}
+
+.win-title {
+  color: #8cff9c !important;
+}
+
+.lose-title {
+  color: #ff6868 !important;
+}
+
+/* 商店 */
+
+#shopScreen {
+  justify-content: flex-start;
+  overflow-y: auto;
+  padding: 7px;
+}
+
+#shopScreen h1 {
+  font-size: 21px;
+}
+
+.shop-money {
+  color: #ffd95a;
+  font-size: 16px;
+  font-weight: bold;
+  margin: 5px;
+}
+
+.shop-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+  width: 100%;
+}
+
+.shop-item {
+  min-width: 0;
+  min-height: 100px;
+  background: #26394e;
+  border: 1px solid #536e88;
+  border-radius: 7px;
+  padding: 5px 3px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+}
+
+.item-icon {
+  font-size: 23px;
+}
+
+.shop-item b {
+  font-size: 10px;
+  color: #83eaff;
+}
+
+.shop-item small {
+  font-size: 9px;
+  color: #b7c9d9;
+}
+
+.shop-item span {
+  color: #ffd95a;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.shop-item button {
+  width: 96%;
+  padding: 5px 2px;
+  font-size: 9px;
+}
+
+.shop-footer {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 7px;
+  gap: 5px;
+}
+
+#shopHealth {
+  color: #ff8b9c;
+  font-size: 11px;
+}
+
+#nextWaveBtn {
+  background: #087d48;
+  border-color: #8cffb0;
+  padding: 9px 20px;
+}
+
+#nextWaveBtn:hover {
+  background: #00a65b;
+}
+
+.instructions {
+  text-align: center;
+  color: #9eafc3;
+  font-size: 10px;
+  line-height: 19px;
+  margin-top: 5px;
+}
+
+.bottom-bar {
+  min-height: 38px;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  color: #d8e8f5;
+  font-size: 10px;
+  background: #151d2a;
+  margin-top: 5px;
+  border-radius: 4px;
+  padding: 5px;
+}
+
+@media (max-width: 480px) {
+  .top-bar {
+    font-size: 9px;
+  }
+
+  .game-title {
+    font-size: 10px;
+  }
+
+  .difficulty-btn {
+    font-size: 10px;
+  }
+
+  .shop-item b {
+    font-size: 9px;
+  }
+
+  .shop-item small {
+    font-size: 8px;
+  }
+}
+
+  </style>
+
+  
+</head>
+<body>
+  
+<div class="game-wrapper">
+
+  <header class="top-bar">
+    <div class="game-title">TACTICAL STRIKE</div>
+    <div class="stat">⭐ <span id="score">0</span></div>
+    <div class="stat">❤️ <span id="health">100</span></div>
+    <div class="stat">🪙 <span id="coins">0</span></div>
+    <div class="stat">🏁 <span id="level">1</span></div>
+  </header>
+
+  <div id="gameArea">
+
+    <canvas id="gameCanvas" width="560" height="360"></canvas>
+
+    <div id="crosshair">＋</div>
+    <div id="message"></div>
+
+    <!-- 首頁大廳 -->
+    <div id="startScreen" class="screen">
+
+      <div class="lobby-tag">TACTICAL COMMAND CENTER</div>
+
+      <h1>TACTICAL STRIKE</h1>
+
+      <p>科幻戰術射擊行動</p>
+      <p>擊敗敵人、收集金幣、升級裝備、完成戰役。</p>
+
+      <div class="difficulty-title">選擇挑戰難度</div>
+
+      <div class="difficulty-grid">
+
+        <button class="difficulty-btn selected" data-difficulty="normal">
+          普通
+          <small>NORMAL</small>
+        </button>
+
+        <button class="difficulty-btn" data-difficulty="hard">
+          困難
+          <small>HARD</small>
+        </button>
+
+        <button class="difficulty-btn" data-difficulty="nightmare">
+          惡夢
+          <small>NIGHTMARE</small>
+        </button>
+
+        <button class="difficulty-btn" data-difficulty="hell">
+          地獄
+          <small>HELL</small>
+        </button>
+
+      </div>
+
+      <div id="difficultyDescription">
+        標準敵人能力，適合熟悉遊戲。
+      </div>
+
+      <button id="startBtn" class="main-button">
+        ▶ 開始戰役
+      </button>
+
+      <div class="lobby-footer">
+        WASD 移動 ｜ 滑鼠射擊 ｜ ESC 暫停
+      </div>
+
+    </div>
+
+    <!-- 商店 -->
+    <div id="shopScreen" class="screen hidden">
+
+      <h1>⚙️ 戰術補給中心</h1>
+
+      <p>本波任務完成，請選購裝備。</p>
+
+      <div class="shop-money">
+        🪙 <span id="shopCoins">0</span> G
+      </div>
+
+      <div class="shop-grid">
+
+        <div class="shop-item">
+          <div class="item-icon">🔫</div>
+          <b>進階能量槍</b>
+          <small>提高武器傷害</small>
+          <span>200 G</span>
+          <button data-buy="rifle">購買升級</button>
+          <small id="rifleLevel">等級 1</small>
+        </div>
+
+        <div class="shop-item">
+          <div class="item-icon">🛡️</div>
+          <b>防護裝甲</b>
+          <small>減少受到的傷害</small>
+          <span>150 G</span>
+          <button data-buy="armor">購買裝甲</button>
+          <small id="armorLevel">等級 0</small>
+        </div>
+
+        <div class="shop-item">
+          <div class="item-icon">💊</div>
+          <b>醫療補給包</b>
+          <small>恢復 35 點生命</small>
+          <span>100 G</span>
+          <button data-buy="medkit">購買補給</button>
+          <small id="medkitCount">持有 0 包</small>
+        </div>
+
+        <div class="shop-item">
+          <div class="item-icon">💣</div>
+          <b>能量手雷</b>
+          <small>範圍傷害</small>
+          <span>120 G</span>
+          <button data-buy="grenade">購買</button>
+          <small id="grenadeCount">持有 0 個</small>
+        </div>
+
+        <div class="shop-item">
+          <div class="item-icon">🔥</div>
+          <b>燃燒彈</b>
+          <small>持續遊戲傷害</small>
+          <span>150 G</span>
+          <button data-buy="fire">購買</button>
+          <small id="fireCount">持有 0 個</small>
+        </div>
+
+        <div class="shop-item">
+          <div class="item-icon">❄️</div>
+          <b>冰凍罐</b>
+          <small>暫時凍結敵人</small>
+          <span>130 G</span>
+          <button data-buy="ice">購買</button>
+          <small id="iceCount">持有 0 個</small>
+        </div>
+
+        <div class="shop-item">
+          <div class="item-icon">⚡</div>
+          <b>快速射擊</b>
+          <small>提升射擊速度</small>
+          <span>180 G</span>
+          <button data-buy="speed">購買升級</button>
+          <small id="speedLevel">等級 0</small>
+        </div>
+
+      </div>
+
+      <div class="shop-footer">
+        <div id="shopHealth">❤️ 生命值：100 / 100</div>
+        <button id="nextWaveBtn">開始下一波 ▶</button>
+      </div>
+
+    </div>
+
+    <!-- 暫停 -->
+    <div id="pauseScreen" class="screen hidden">
+      <h1>⏸ 任務暫停</h1>
+      <p>按 ESC 繼續任務</p>
+      <p>目前進度：<span id="pauseWave">1</span> / 3</p>
+    </div>
+
+    <!-- 勝利 -->
+    <div id="winScreen" class="screen hidden">
+      <h1 class="win-title">🏆 戰役完成</h1>
+      <p>恭喜！你成功完成所有訓練任務。</p>
+      <p>最終分數：<span id="finalScore">0</span></p>
+      <p>剩餘金幣：<span id="finalCoins">0</span></p>
+      <button id="restartWin">返回大廳</button>
+    </div>
+
+    <!-- 失敗 -->
+    <div id="loseScreen" class="screen hidden">
+      <h1 class="lose-title">💥 戰役失敗</h1>
+      <p>生命值已耗盡。</p>
+      <p>最終分數：<span id="loseScore">0</span></p>
+      <button id="restartLose">返回大廳</button>
+    </div>
+
+  </div>
+
+  <div class="bottom-bar">
+    <div>🔫 Lv.<span id="weaponHUD">1</span></div>
+    <div>🛡️ Lv.<span id="armorHUD">0</span></div>
+    <div>💊 <span id="medkitHUD">0</span></div>
+    <div>💣 <span id="grenadeHUD">0</span></div>
+    <div>🔥 <span id="fireHUD">0</span></div>
+    <div>❄️ <span id="iceHUD">0</span></div>
+  </div>
+
+  <div class="instructions">
+    WASD：移動 ｜ 左鍵：射擊 ｜ 右鍵：瞄準
+    <br>
+    H：使用補給包 ｜ G：手雷 ｜ F：燃燒彈 ｜ C：冰凍罐 ｜ ESC：暫停
+  </div>
+
+</div>
+
+
+  <script>
+    
+// ==========================================
+// TACTICAL STRIKE
+// COMPLETE GAME SYSTEM
+// ==========================================
+
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+const W = 560;
+const H = 360;
+
+const $ = id => document.getElementById(id);
+
+// ==========================================
+// 畫面元素
+// ==========================================
+
+const scoreText = $("score");
+const healthText = $("health");
+const coinsText = $("coins");
+const levelText = $("level");
+
+const message = $("message");
+const crosshair = $("crosshair");
+
+const startScreen = $("startScreen");
+const shopScreen = $("shopScreen");
+const pauseScreen = $("pauseScreen");
+const winScreen = $("winScreen");
+const loseScreen = $("loseScreen");
+
+// ==========================================
+// 難度設定
+// ==========================================
+
+const difficulties = {
+
+  normal: {
+    name: "普通",
+    hp: 1,
+    damage: 1,
+    speed: 1,
+    attack: 1,
+    reward: 1,
+    description: "標準敵人能力，適合熟悉遊戲。"
+  },
+
+  hard: {
+    name: "困難",
+    hp: 1.5,
+    damage: 1.5,
+    speed: 1.3,
+    attack: 1.25,
+    reward: 1.3,
+    description: "敵人更強、更敏捷，攻擊也更頻繁。"
+  },
+
+  nightmare: {
+    name: "惡夢",
+    hp: 2,
+    damage: 2,
+    speed: 1.6,
+    attack: 1.6,
+    reward: 1.7,
+    description: "高強度戰役，敵人具有強大的能力。"
+  },
+
+  hell: {
+    name: "地獄",
+    hp: 3,
+    damage: 3,
+    speed: 2,
+    attack: 2,
+    reward: 2.5,
+    description: "極限挑戰，敵人非常強大。"
+  }
+
+};
+
+let selectedDifficulty = "normal";
+
+// ==========================================
+// 難度選擇事件
+// ==========================================
+
+document.querySelectorAll(".difficulty-btn").forEach(button => {
+
+  button.addEventListener("click", () => {
+
+    selectedDifficulty = button.dataset.difficulty;
+
+    document.querySelectorAll(".difficulty-btn").forEach(btn => {
+      btn.classList.remove("selected");
+    });
+
+    button.classList.add("selected");
+
+    $("difficultyDescription").textContent =
+      difficulties[selectedDifficulty].description;
+
+  });
+
+});
+
+// ==========================================
+// 遊戲基本資料
+// ==========================================
+
+let score = 0;
+let health = 100;
+let coins = 0;
+
+let level = 1;
+let kills = 0;
+
+const totalWaves = 3;
+const enemiesPerWave = 5;
+
+let playing = false;
+let paused = false;
+let shopOpen = false;
+
+let gameFrame = 0;
+
+let enemies = [];
+let particles = [];
+let shots = [];
+
+let keys = {};
+
+let aimX = 280;
+let aimY = 180;
+
+let aiming = false;
+
+let cameraX = 0;
+let cameraY = 0;
+
+let lastShot = 0;
+let lastAttack = 0;
+
+let spawnTimer = 0;
+let messageTimer = null;
+
+let animationId = null;
+
+// ==========================================
+// 裝備資料
+// ==========================================
+
+let weaponLevel = 1;
+let armorLevel = 0;
+let speedLevel = 0;
+
+let medkits = 0;
+let grenades = 0;
+let fireBombs = 0;
+let iceCans = 0;
+
+const prices = {
+  rifle: 200,
+  armor: 150,
+  medkit: 100,
+  grenade: 120,
+  fire: 150,
+  ice: 130,
+  speed: 180
+};
+
+// ==========================================
+// 初始化
+// ==========================================
+
+function startGame() {
+
+  score = 0;
+  health = 100;
+  coins = 0;
+
+  level = 1;
+  kills = 0;
+
+  weaponLevel = 1;
+  armorLevel = 0;
+  speedLevel = 0;
+
+  medkits = 0;
+  grenades = 0;
+  fireBombs = 0;
+  iceCans = 0;
+
+  prices.rifle = 200;
+  prices.armor = 150;
+  prices.medkit = 100;
+  prices.grenade = 120;
+  prices.fire = 150;
+  prices.ice = 130;
+  prices.speed = 180;
+
+  enemies = [];
+  particles = [];
+  shots = [];
+
+  keys = {};
+
+  gameFrame = 0;
+  spawnTimer = 0;
+
+  cameraX = 0;
+  cameraY = 0;
+
+  aimX = 280;
+  aimY = 180;
+
+  aiming = false;
+
+  playing = true;
+  paused = false;
+  shopOpen = false;
+
+  lastShot = 0;
+  lastAttack = Date.now();
+
+  clearTimeout(messageTimer);
+
+  startScreen.classList.add("hidden");
+  shopScreen.classList.add("hidden");
+  pauseScreen.classList.add("hidden");
+  winScreen.classList.add("hidden");
+  loseScreen.classList.add("hidden");
+
+  crosshair.style.display = "block";
+
+  updateHUD();
+
+  createEnemy();
+
+  showMessage(
+    difficulties[selectedDifficulty].name + "難度：戰役開始！"
+  );
+
+  startLoop();
+
+}
+
+// ==========================================
+// 遊戲迴圈管理
+// ==========================================
+
+function startLoop() {
+
+  if (animationId !== null) return;
+
+  animationId = requestAnimationFrame(gameLoop);
+
+}
+
+function stopLoop() {
+
+  if (animationId !== null) {
+
+    cancelAnimationFrame(animationId);
+
+    animationId = null;
+
+  }
+
+}
+
+// ==========================================
+// 遊戲結束
+// ==========================================
+
+function endGame(win) {
+
+  if (!playing) return;
+
+  playing = false;
+  paused = false;
+  shopOpen = false;
+
+  stopLoop();
+
+  crosshair.style.display = "none";
+
+  shopScreen.classList.add("hidden");
+  pauseScreen.classList.add("hidden");
+
+  if (win) {
+
+    $("finalScore").textContent = score;
+    $("finalCoins").textContent = coins;
+
+    winScreen.classList.remove("hidden");
+
+  } else {
+
+    $("loseScore").textContent = score;
+
+    loseScreen.classList.remove("hidden");
+
+  }
+
+}
+
+// ==========================================
+// 返回大廳
+// ==========================================
+
+function returnToLobby() {
+
+  stopLoop();
+
+  playing = false;
+  paused = false;
+  shopOpen = false;
+
+  keys = {};
+
+  enemies = [];
+  particles = [];
+  shots = [];
+
+  crosshair.style.display = "none";
+
+  winScreen.classList.add("hidden");
+  loseScreen.classList.add("hidden");
+  shopScreen.classList.add("hidden");
+  pauseScreen.classList.add("hidden");
+
+  startScreen.classList.remove("hidden");
+
+  drawGame();
+
+}
+
+$("restartWin").addEventListener("click", returnToLobby);
+$("restartLose").addEventListener("click", returnToLobby);
+
+$("startBtn").addEventListener("click", startGame);
+
+// ==========================================
+// 更新介面
+// ==========================================
+
+function updateHUD() {
+
+  scoreText.textContent = score;
+  healthText.textContent = health;
+  coinsText.textContent = coins;
+  levelText.textContent = level;
+
+  $("weaponHUD").textContent = weaponLevel;
+  $("armorHUD").textContent = armorLevel;
+
+  $("medkitHUD").textContent = medkits;
+  $("grenadeHUD").textContent = grenades;
+  $("fireHUD").textContent = fireBombs;
+  $("iceHUD").textContent = iceCans;
+
+  $("shopHealth").textContent =
+    "❤️ 生命值：" + health + " / 100";
+
+}
+
+// ==========================================
+// 訊息
+// ==========================================
+
+function showMessage(text) {
+
+  message.textContent = text;
+
+  clearTimeout(messageTimer);
+
+  messageTimer = setTimeout(() => {
+    message.textContent = "";
+  }, 1400);
+
+}
+
+// ==========================================
+// 建立敵人
+// ==========================================
+
+function createEnemy() {
+
+  const difficulty = difficulties[selectedDifficulty];
+
+  const baseHP = 2 + level * 2;
+
+  const maxHealth = Math.ceil(baseHP * difficulty.hp);
+
+  enemies.push({
+
+    x: 80 + Math.random() * 400,
+    y: 65 + Math.random() * 100,
+
+    hp: maxHealth,
+    maxHp: maxHealth,
+
+    size: 20 + level * 2,
+
+    speed:
+      (0.5 + level * 0.35) * difficulty.speed,
+
+    direction: Math.random() < 0.5 ? 1 : -1,
+
+    alive: true,
+
+    fall: 0,
+
+    frozen: 0,
+    burning: 0,
+    burnTimer: 0
+
+  });
+
+}
+
+// ==========================================
+// 擊敗敵人
+// ==========================================
+
+function defeatEnemy(enemy) {
+
+  if (!enemy.alive) return;
+
+  enemy.alive = false;
+
+  const difficulty = difficulties[selectedDifficulty];
+
+  const reward = Math.round(
+    50 * level * difficulty.reward
+  );
+
+  score += 100 * level;
+  coins += reward;
+
+  kills++;
+
+  createParticles(
+    enemy.x,
+    enemy.y,
+    "#ffd95a",
+    16
+  );
+
+  showMessage(
+    "🎯 擊敗敵人！ +" + reward + " 金幣"
+  );
+
+  updateHUD();
+
+  if (kills >= enemiesPerWave) {
+
+    completeWave();
+
+  } else {
+
+    spawnTimer = 45;
+
+  }
+
+}
+
+// ==========================================
+// 波次結束
+// ==========================================
+
+function completeWave() {
+
+  if (!playing || shopOpen) return;
+
+  enemies = [];
+  shots = [];
+
+  if (level >= totalWaves) {
+
+    endGame(true);
+
+    return;
+
+  }
+
+  paused = true;
+  shopOpen = true;
+
+  stopLoop();
+
+  crosshair.style.display = "none";
+
+  updateShop();
+
+  shopScreen.classList.remove("hidden");
+
+  showMessage("🏆 第 " + level + " 波完成！");
+
+}
+
+// ==========================================
+// 下一波
+// ==========================================
+
+$("nextWaveBtn").addEventListener("click", () => {
+
+  if (!playing || !shopOpen) return;
+
+  level++;
+
+  kills = 0;
+
+  enemies = [];
+  shots = [];
+  particles = [];
+
+  shopOpen = false;
+  paused = false;
+
+  shopScreen.classList.add("hidden");
+
+  crosshair.style.display = "block";
+
+  lastAttack = Date.now();
+
+  spawnTimer = 0;
+
+  updateHUD();
+
+  showMessage("⚔️ 第 " + level + " 波開始！");
+
+  createEnemy();
+
+  startLoop();
+
+});
+
+// ==========================================
+// 商店更新
+// ==========================================
+
+function updateShop() {
+
+  $("shopCoins").textContent = coins;
+
+  $("rifleLevel").textContent =
+    "等級 " + weaponLevel;
+
+  $("armorLevel").textContent =
+    "等級 " + armorLevel;
+
+  $("speedLevel").textContent =
+    "等級 " + speedLevel;
+
+  $("medkitCount").textContent =
+    "持有 " + medkits + " 包";
+
+  $("grenadeCount").textContent =
+    "持有 " + grenades + " 個";
+
+  $("fireCount").textContent =
+    "持有 " + fireBombs + " 個";
+
+  $("iceCount").textContent =
+    "持有 " + iceCans + " 個";
+
+  $("shopHealth").textContent =
+    "❤️ 生命值：" + health + " / 100";
+
+  document.querySelectorAll("[data-buy]").forEach(button => {
+
+    const type = button.dataset.buy;
+
+    let disabled = coins < prices[type];
+
+    if (type === "medkit" && health >= 100) {
+      disabled = true;
+    }
+
+    if (type === "rifle" && weaponLevel >= 5) {
+      disabled = true;
+    }
+
+    if (type === "armor" && armorLevel >= 5) {
+      disabled = true;
+    }
+
+    if (type === "speed" && speedLevel >= 5) {
+      disabled = true;
+    }
+
+    button.disabled = disabled;
+
+  });
+
+  updateHUD();
+
+}
+
+// ==========================================
+// 購買裝備
+// ==========================================
+
+function buy(type) {
+
+  if (!playing || !shopOpen) return;
+
+  const price = prices[type];
+
+  if (coins < price) {
+
+    showMessage("金幣不足！");
+
+    return;
+
+  }
+
+  if (type === "medkit" && health >= 100) {
+
+    showMessage("生命值已滿，不需要補給！");
+
+    return;
+
+  }
+
+  if (type === "rifle" && weaponLevel >= 5) return;
+  if (type === "armor" && armorLevel >= 5) return;
+  if (type === "speed" && speedLevel >= 5) return;
+
+  coins -= price;
+
+  switch (type) {
+
+    case "rifle":
+
+      weaponLevel++;
+
+      prices.rifle = Math.round(prices.rifle * 1.6);
+
+      showMessage("🔫 能量槍升級成功！");
+
+      break;
+
+    case "armor":
+
+      armorLevel++;
+
+      prices.armor = Math.round(prices.armor * 1.6);
+
+      showMessage("🛡️ 防護裝甲升級成功！");
+
+      break;
+
+    case "medkit":
+
+      medkits++;
+
+      showMessage("💊 獲得醫療補給包！");
+
+      break;
+
+    case "grenade":
+
+      grenades++;
+
+      showMessage("💣 獲得能量手雷！");
+
+      break;
+
+    case "fire":
+
+      fireBombs++;
+
+      showMessage("🔥 獲得燃燒彈！");
+
+      break;
+
+    case "ice":
+
+      iceCans++;
+
+      showMessage("❄️ 獲得冰凍罐！");
+
+      break;
+
+    case "speed":
+
+      speedLevel++;
+
+      prices.speed = Math.round(prices.speed * 1.6);
+
+      showMessage("⚡ 射擊速度升級成功！");
+
+      break;
+
+  }
+
+  updateShop();
+
+}
+
+// ==========================================
+// 購買按鈕
+// ==========================================
+
+document.querySelectorAll("[data-buy]").forEach(button => {
+
+  button.addEventListener("click", () => {
+
+    buy(button.dataset.buy);
+
+  });
+
+});
+
+// ==========================================
+// 醫療補給包
+// ==========================================
+
+function useMedkit() {
+
+  if (!playing || paused || shopOpen) return;
+
+  if (medkits <= 0) {
+
+    showMessage("沒有醫療補給包！");
+
+    return;
+
+  }
+
+  if (health >= 100) {
+
+    showMessage("生命值已經滿了！");
+
+    return;
+
+  }
+
+  medkits--;
+
+  const oldHealth = health;
+
+  health = Math.min(100, health + 35);
+
+  const recovered = health - oldHealth;
+
+  updateHUD();
+
+  showMessage("💊 恢復 " + recovered + " 點生命值！");
+
+  createParticles(
+    280,
+    250,
+    "#78ffae",
+    18
+  );
+
+}
+
+// ==========================================
+// 能量手雷
+// ==========================================
+
+function useGrenade() {
+
+  if (!playing || paused || shopOpen) return;
+
+  if (grenades <= 0) {
+
+    showMessage("沒有能量手雷！");
+
+    return;
+
+  }
+
+  grenades--;
+
+  [...enemies].forEach(enemy => {
+
+    if (!enemy.alive) return;
+
+    enemy.hp -= 3 + weaponLevel;
+
+    createParticles(
+      enemy.x,
+      enemy.y,
+      "#ffbd52",
+      12
+    );
+
+    if (enemy.hp <= 0) {
+      defeatEnemy(enemy);
+    }
+
+  });
+
+  updateHUD();
+
+  showMessage("💣 能量爆發！");
+
+}
+
+// ==========================================
+// 燃燒彈
+// ==========================================
+
+function useFire() {
+
+  if (!playing || paused || shopOpen) return;
+
+  if (fireBombs <= 0) {
+
+    showMessage("沒有燃燒彈！");
+
+    return;
+
+  }
+
+  fireBombs--;
+
+  enemies.forEach(enemy => {
+
+    if (!enemy.alive) return;
+
+    enemy.burning = 240;
+    enemy.burnTimer = 0;
+
+    createParticles(
+      enemy.x,
+      enemy.y,
+      "#ff763c",
+      8
+    );
+
+  });
+
+  updateHUD();
+
+  showMessage("🔥 持續傷害效果啟動！");
+
+}
+
+// ==========================================
+// 冰凍罐
+// ==========================================
+
+function useIce() {
+
+  if (!playing || paused || shopOpen) return;
+
+  if (iceCans <= 0) {
+
+    showMessage("沒有冰凍罐！");
+
+    return;
+
+  }
+
+  iceCans--;
+
+  enemies.forEach(enemy => {
+
+    if (!enemy.alive) return;
+
+    enemy.frozen = 240;
+
+    createParticles(
+      enemy.x,
+      enemy.y,
+      "#70eaff",
+      12
+    );
+
+  });
+
+  updateHUD();
+
+  showMessage("❄️ 敵人暫時凍結！");
+
+}
+
+// ==========================================
+// 鍵盤控制
+// ==========================================
+
+window.addEventListener("keydown", e => {
+
+  const key = e.key.toLowerCase();
+
+  if (["w", "a", "s", "d", " "].includes(key)) {
+    e.preventDefault();
+  }
+
+  if (key === "escape" && playing && !shopOpen) {
+
+    if (e.repeat) return;
+
+    paused = !paused;
+
+    pauseScreen.classList.toggle(
+      "hidden",
+      !paused
+    );
+
+    if (paused) {
+
+      stopLoop();
+
+      $("pauseWave").textContent = level;
+
+      showMessage("⏸ 任務暫停");
+
+    } else {
+
+      lastAttack = Date.now();
+
+      showMessage("▶ 繼續任務");
+
+      startLoop();
+
+    }
+
+    return;
+
+  }
+
+  if (!playing || paused || shopOpen || e.repeat) return;
+
+  keys[key] = true;
+
+  if (key === "h") useMedkit();
+  if (key === "g") useGrenade();
+  if (key === "f") useFire();
+  if (key === "c") useIce();
+
+});
+
+window.addEventListener("keyup", e => {
+
+  keys[e.key.toLowerCase()] = false;
+
+});
+
+// ==========================================
+// 滑鼠瞄準
+// ==========================================
+
+canvas.addEventListener("mousemove", e => {
+
+  const rect = canvas.getBoundingClientRect();
+
+  aimX =
+    (e.clientX - rect.left) * W / rect.width;
+
+  aimY =
+    (e.clientY - rect.top) * H / rect.height;
+
+  crosshair.style.left =
+    (aimX / W * 100) + "%";
+
+  crosshair.style.top =
+    (aimY / H * 100) + "%";
+
+});
+
+canvas.addEventListener("contextmenu", e => {
+  e.preventDefault();
+});
+
+canvas.addEventListener("mousedown", e => {
+
+  if (!playing || paused || shopOpen) return;
+
+  if (e.button === 2) {
+    aiming = true;
+  }
+
+  if (e.button === 0) {
+    shoot();
+  }
+
+});
+
+window.addEventListener("mouseup", e => {
+
+  if (e.button === 2) {
+    aiming = false;
+  }
+
+});
+
+// ==========================================
+// 射擊
+// ==========================================
+
+function shoot() {
+
+  if (!playing || paused || shopOpen) return;
+
+  const now = Date.now();
+
+  const cooldown = Math.max(
+    70,
+    180 - speedLevel * 25
+  );
+
+  if (now - lastShot < cooldown) return;
+
+  lastShot = now;
+
+  shots.push({
+    x: aimX,
+    y: aimY,
+    life: 12
+  });
+
+  let hit = false;
+
+  for (const enemy of [...enemies]) {
+
+    if (!enemy.alive || hit) continue;
+
+    const dx = aimX - enemy.x;
+    const dy = aimY - enemy.y;
+
+    const distance = Math.sqrt(dx * dx + dy * dy);
+
+    if (distance < enemy.size + 10) {
+
+      enemy.hp -= weaponLevel;
+
+      hit = true;
+
+      createParticles(
+        aimX,
+        aimY,
+        "#65ffff",
+        8
+      );
+
+      if (enemy.hp <= 0) {
+
+        defeatEnemy(enemy);
+
+      } else {
+
+        showMessage("🎯 命中！");
+
+      }
+
+    }
+
+  }
+
+}
+
+// ==========================================
+// 玩家移動
+// ==========================================
+
+function updatePlayer() {
+
+  const speed = 3;
+
+  if (keys["w"]) cameraY -= speed;
+  if (keys["s"]) cameraY += speed;
+  if (keys["a"]) cameraX -= speed;
+  if (keys["d"]) cameraX += speed;
+
+  cameraX = Math.max(-25, Math.min(25, cameraX));
+  cameraY = Math.max(-20, Math.min(20, cameraY));
+
+}
+
+// ==========================================
+// 更新敵人
+// ==========================================
+
+function updateEnemies() {
+
+  for (const enemy of enemies) {
+
+    if (!enemy.alive) {
+
+      enemy.fall += 0.04;
+
+      continue;
+
+    }
+
+    if (enemy.frozen > 0) {
+
+      enemy.frozen--;
+
+    } else {
+
+      enemy.x += enemy.speed * enemy.direction;
+
+      if (enemy.x > 490 || enemy.x < 70) {
+        enemy.direction *= -1;
+      }
+
+      enemy.y += Math.sin(gameFrame * 0.04) * 0.25;
+
+    }
+
+    // 燃燒效果
+
+    if (enemy.burning > 0) {
+
+      enemy.burning--;
+      enemy.burnTimer++;
+
+      if (enemy.burnTimer >= 60) {
+
+        enemy.burnTimer = 0;
+
+        enemy.hp--;
+
+        createParticles(
+          enemy.x,
+          enemy.y,
+          "#ff713c",
+          4
+        );
+
+        if (enemy.hp <= 0) {
+          defeatEnemy(enemy);
+        }
+
+      }
+
+    }
+
+  }
+
+  enemies = enemies.filter(enemy => {
+
+    return enemy.alive || enemy.fall < 1.5;
+
+  });
+
+  // 產生下一隻敵人
+
+  if (
+    kills < enemiesPerWave &&
+    enemies.length === 0 &&
+    playing &&
+    !shopOpen
+  ) {
+
+    spawnTimer++;
+
+    if (spawnTimer >= 45) {
+
+      spawnTimer = 0;
+
+      createEnemy();
+
+    }
+
+  }
+
+}
+
+// ==========================================
+// 敵人攻擊
+// ==========================================
+
+function enemyAttack() {
+
+  const difficulty = difficulties[selectedDifficulty];
+
+  const interval = Math.max(
+    450,
+    (2200 - level * 400) / difficulty.attack
+  );
+
+  const now = Date.now();
+
+  if (now - lastAttack < interval) return;
+
+  if (!enemies.some(enemy => enemy.alive)) return;
+
+  lastAttack = now;
+
+  const baseDamage =
+    level * 5 * difficulty.damage;
+
+  const damage = Math.max(
+    1,
+    Math.round(
+      baseDamage * Math.pow(0.8, armorLevel)
+    )
+  );
+
+  health = Math.max(0, health - damage);
+
+  updateHUD();
+
+  showMessage("⚠ 受到能量攻擊！ -" + damage);
+
+  if (health <= 0) {
+
+    endGame(false);
+
+  }
+
+}
+
+// ==========================================
+// 粒子
+// ==========================================
+
+function createParticles(x, y, color, amount) {
+
+  for (let i = 0; i < amount; i++) {
+
+    particles.push({
+
+      x: x,
+      y: y,
+
+      vx: (Math.random() - 0.5) * 5,
+      vy: (Math.random() - 0.5) * 5,
+
+      life: 20,
+      color: color
+
+    });
+
+  }
+
+}
+
+// ==========================================
+// 地圖
+// ==========================================
+
+function drawMap() {
+
+  const sky = ctx.createLinearGradient(0, 0, 0, 220);
+
+  sky.addColorStop(0, "#101b31");
+  sky.addColorStop(1, "#42536b");
+
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, W, H);
+
+  // 遠方建築
+
+  ctx.fillStyle = "#263447";
+
+  for (let i = 0; i < 8; i++) {
+
+    const x = i * 85 - 20 + cameraX * 0.3;
+    const h = 75 + (i % 3) * 25;
+
+    ctx.fillRect(x, 155 - h / 2, 65, h);
+
+    ctx.fillStyle = "#71849b";
+
+    for (let j = 0; j < 3; j++) {
+
+      ctx.fillRect(
+        x + 12 + j * 17,
+        130 - h / 2,
+        7,
+        9
+      );
+
+    }
+
+    ctx.fillStyle = "#263447";
+
+  }
+
+  // 地面
+
+  ctx.fillStyle = "#3c4149";
+
+  ctx.beginPath();
+
+  ctx.moveTo(0, 200);
+  ctx.lineTo(W, 200);
+  ctx.lineTo(W, H);
+  ctx.lineTo(0, H);
+
+  ctx.fill();
+
+  // 格線
+
+  ctx.strokeStyle = "#68727c";
+  ctx.lineWidth = 1;
+
+  for (let i = 0; i < 8; i++) {
+
+    const x = i * 80 + cameraX;
+
+    ctx.beginPath();
+
+    ctx.moveTo(x, 200);
+    ctx.lineTo(280 + (x - 280) * 2, 360);
+
+    ctx.stroke();
+
+  }
+
+  for (let y = 230; y < 360; y += 35) {
+
+    ctx.beginPath();
+
+    ctx.moveTo(0, y + cameraY);
+    ctx.lineTo(W, y + cameraY);
+
+    ctx.stroke();
+
+  }
+
+  // 掩體
+
+  ctx.fillStyle = "#596777";
+
+  ctx.fillRect(0, 175, 48, 85);
+  ctx.fillRect(512, 175, 48, 85);
+
+  ctx.fillStyle = "#8292a2";
+
+  ctx.fillRect(0, 175, 48, 8);
+  ctx.fillRect(512, 175, 48, 8);
+
+  // 標記
+
+  ctx.fillStyle = "#b9d9e9";
+  ctx.font = "11px Arial";
+
+  ctx.fillText("TRAINING ZONE", 12, 20);
+  ctx.fillText("WAVE 0" + level, 475, 20);
+
+  ctx.fillStyle = "#ffe66d";
+
+  ctx.fillText(
+    "KILLS: " + kills + "/" + enemiesPerWave,
+    12,
+    40
+  );
+
+}
+
+// ==========================================
+// 機器人繪製
+// ==========================================
+
+function drawEnemies() {
+
+  enemies.forEach(enemy => {
+
+    ctx.save();
+
+    ctx.translate(enemy.x, enemy.y);
+
+    if (!enemy.alive) {
+
+      ctx.rotate(enemy.fall);
+
+      ctx.globalAlpha = Math.max(
+        0,
+        1 - enemy.fall / 1.5
+      );
+
+    }
+
+    const size = enemy.size;
+
+    // 身體
+
+    ctx.fillStyle = "#8c9baa";
+
+    ctx.fillRect(
+      -size / 2,
+      -size / 2,
+      size,
+      size * 1.4
+    );
+
+    // 頭部
+
+    ctx.fillStyle = "#34485d";
+
+    ctx.fillRect(
+      -size / 2,
+      -size,
+      size,
+      size * 0.65
+    );
+
+    // 眼睛
+
+    ctx.fillStyle =
+      enemy.frozen > 0 ? "#70eaff" : "#ff5c68";
+
+    ctx.fillRect(
+      -size / 3,
+      -size * 0.8,
+      size / 4,
+      4
+    );
+
+    ctx.fillRect(
+      size / 10,
+      -size * 0.8,
+      size / 4,
+      4
+    );
+
+    // 肩膀
+
+    ctx.fillStyle = "#52677d";
+
+    ctx.fillRect(
+      -size * 0.8,
+      -size / 3,
+      size * 0.35,
+      size * 0.55
+    );
+
+    ctx.fillRect(
+      size * 0.45,
+      -size / 3,
+      size * 0.35,
+      size * 0.55
+    );
+
+    // 生命條
+
+    if (enemy.alive) {
+
+      ctx.fillStyle = "#222";
+
+      ctx.fillRect(
+        -size,
+        -size * 1.5,
+        size * 2,
+        5
+      );
+
+      ctx.fillStyle = "#ff5050";
+
+      ctx.fillRect(
+        -size,
+        -size * 1.5,
+        size * 2 * Math.max(
+          0,
+          enemy.hp / enemy.maxHp
+        ),
+        5
+      );
+
+    }
+
+    // 狀態
+
+    if (enemy.frozen > 0) {
+
+      ctx.fillStyle = "#70eaff";
+      ctx.font = "12px Arial";
+
+      ctx.fillText("❄", -5, -size * 1.7);
+
+    } else if (enemy.burning > 0) {
+
+      ctx.fillStyle = "#ff923d";
+      ctx.font = "12px Arial";
+
+      ctx.fillText("🔥", -5, -size * 1.7);
+
+    }
+
+    ctx.restore();
+
+  });
+
+}
+
+// ==========================================
+// 玩家武器
+// ==========================================
+
+function drawPlayerView() {
+
+  ctx.save();
+
+  const zoom = aiming ? 0.8 : 1;
+
+  ctx.translate(
+    280 + cameraX,
+    360 + cameraY
+  );
+
+  ctx.scale(zoom, zoom);
+
+  // 手臂
+
+  ctx.fillStyle = "#b18b72";
+
+  ctx.beginPath();
+
+  ctx.moveTo(-45, 0);
+  ctx.lineTo(-25, -85);
+  ctx.lineTo(30, -85);
+  ctx.lineTo(55, 0);
+
+  ctx.fill();
+
+  // 槍身
+
+  ctx.fillStyle =
+    weaponLevel > 1 ? "#3c668a" : "#303e50";
+
+  ctx.fillRect(-23, -115, 46, 85);
+
+  // 槍口
+
+  ctx.fillStyle = "#758da6";
+
+  ctx.fillRect(-14, -130, 28, 18);
+
+  // 能量核心
+
+  ctx.fillStyle = "#53efff";
+
+  ctx.shadowBlur = 15;
+  ctx.shadowColor = "#00ffff";
+
+  ctx.fillRect(-5, -105, 10, 40);
+
+  ctx.shadowBlur = 0;
+
+  // 握把
+
+  ctx.fillStyle = "#202b39";
+
+  ctx.fillRect(-10, -45, 20, 30);
+
+  // 瞄準鏡
+
+  if (aiming) {
+
+    ctx.strokeStyle = "#7affdf";
+    ctx.lineWidth = 2;
+
+    ctx.strokeRect(-38, -155, 76, 76);
+
+  }
+
+  ctx.restore();
+
+  ctx.fillStyle = "#fff";
+  ctx.font = "12px Arial";
+
+  ctx.fillText(
+    "⚡ ENERGY BLASTER",
+    12,
+    342
+  );
+
+}
+
+// ==========================================
+// 射擊光束
+// ==========================================
+
+function drawShots() {
+
+  shots.forEach(shot => {
+
+    ctx.strokeStyle = "#6fffff";
+    ctx.lineWidth = 3;
+
+    ctx.shadowBlur = 12;
+    ctx.shadowColor = "#00ffff";
+
+    ctx.beginPath();
+
+    ctx.arc(
+      shot.x,
+      shot.y,
+      8,
+      0,
+      Math.PI * 2
+    );
+
+    ctx.stroke();
+
+    ctx.shadowBlur = 0;
+
+    shot.life--;
+
+  });
+
+  shots = shots.filter(shot => shot.life > 0);
+
+}
+
+// ==========================================
+// 粒子繪製
+// ==========================================
+
+function drawParticles() {
+
+  particles.forEach(p => {
+
+    ctx.globalAlpha = p.life / 20;
+
+    ctx.fillStyle = p.color;
+
+    ctx.beginPath();
+
+    ctx.arc(
+      p.x,
+      p.y,
+      4,
+      0,
+      Math.PI * 2
+    );
+
+    ctx.fill();
+
+    p.x += p.vx;
+    p.y += p.vy;
+
+    p.life--;
+
+  });
+
+  ctx.globalAlpha = 1;
+
+  particles = particles.filter(p => p.life > 0);
+
+}
+
+// ==========================================
+// 繪製遊戲畫面
+// ==========================================
+
+function drawGame() {
+
+  ctx.clearRect(0, 0, W, H);
+
+  drawMap();
+
+  drawEnemies();
+
+  drawShots();
+
+  drawParticles();
+
+  if (playing) {
+    drawPlayerView();
+  }
+
+  if (aiming && playing) {
+
+    ctx.fillStyle = "rgba(0,0,0,0.12)";
+
+    ctx.fillRect(0, 0, W, H);
+
+  }
+
+}
+
+// ==========================================
+// 主迴圈
+// ==========================================
+
+function gameLoop() {
+
+  animationId = null;
+
+  if (!playing || paused || shopOpen) return;
+
+  gameFrame++;
+
+  updatePlayer();
+
+  updateEnemies();
+
+  if (!playing || paused || shopOpen) return;
+
+  enemyAttack();
+
+  if (!playing || paused || shopOpen) return;
+
+  drawGame();
+
+  startLoop();
+
+}
+
+// ==========================================
+// 初始畫面
+// ==========================================
+
+drawGame();
+
+updateHUD();
+
+$("difficultyDescription").textContent =
+  difficulties[selectedDifficulty].description;
+
+// ==========================================
+// 遊戲初始化完成
+// ==========================================
+
+
+  </script>
+</body>
+</html>
